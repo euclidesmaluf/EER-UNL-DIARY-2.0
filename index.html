@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EER UNL Diary 2.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --red: #C41E3A;
+      --red-dark: #9B1630;
+      --red-light: #E8A0AB;
+      --white: #FFFFFF;
+      --off-white: #F8F9FA;
+      --bg: #F5F5F5;
+      --card: #FFFFFF;
+      --text: #1a1a1a;
+      --muted: #5c5c5c;
+      --border: #e0e0e0;
+      --radius: 12px;
+      --transition: 180ms ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--red-dark);
+    }
+
+    .header p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-top: 6px;
+      max-width: 720px;
+      line-height: 1.5;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all var(--transition);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-reset-top {
+      background: var(--white);
+      border: 1px solid var(--red);
+      color: var(--red-dark);
+      white-space: nowrap;
+    }
+
+    .btn-reset-top:hover {
+      background: var(--red);
+      color: var(--white);
+    }
+
+    .progress-track-wrap {
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .progress-track-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .progress-track-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .progress-track-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--red-dark);
+    }
+
+    .progress-track-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--off-white);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-track-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--red-light), var(--red));
+      transition: width 0.35s ease-out;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .tab:hover {
+      color: var(--red-dark);
+      border-color: var(--red-light);
+      background: var(--off-white);
+    }
+
+    .tab.active {
+      border-color: var(--red);
+      background: var(--red);
+      color: var(--white);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .requirement-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .req-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      transition: all var(--transition);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .req-card.status-completed {
+      border-left: 4px solid var(--red);
+    }
+
+    .req-card.status-under_review {
+      border-left: 4px solid #d98c98;
+    }
+
+    .req-card.status-started {
+      border-left: 4px solid var(--red-light);
+    }
+
+    .req-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .req-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .req-type {
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--red-light);
+      color: var(--red-dark);
+      background: var(--off-white);
+      white-space: nowrap;
+    }
+
+    .req-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .req-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .status-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-select-wrap label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .status-select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--text);
+      font-size: 0.84rem;
+      cursor: pointer;
+      min-width: 145px;
+    }
+
+    .status-select:focus {
+      outline: none;
+      border-color: var(--red);
+    }
+
+    .status-pct {
+      font-size: 0.78rem;
+      color: var(--red-dark);
+      font-weight: 700;
+    }
+
+    .btn-note {
+      background: var(--off-white);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-note:hover {
+      border-color: var(--red);
+      color: var(--red-dark);
+    }
+
+    .btn-save {
+      background: var(--red);
+      border-color: var(--red-dark);
+      color: var(--white);
+    }
+
+    .btn-save:hover {
+      background: var(--red-dark);
+      box-shadow: 0 2px 8px rgba(196, 30, 58, 0.35);
+    }
+
+    .btn-delete-note {
+      background: var(--white);
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .btn-delete-note:hover {
+      border-color: var(--red);
+      color: var(--red-dark);
+    }
+
+    .diary-block {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .diary-block.hidden {
+      display: none;
+    }
+
+    .diary-text {
+      width: 100%;
+      min-height: 90px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+
+    .diary-preview {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--off-white);
+      border-radius: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 18px;
+    }
+
+    .diary-date {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .summary-year-group {
+      margin-bottom: 24px;
+    }
+
+    .summary-year-heading {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--red-dark);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--red-light);
+    }
+
+    .summary-note-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .summary-note-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      border-left: 4px solid var(--red);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .summary-note-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .summary-note-text {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .summary-note-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .summary-empty {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 999;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      background: var(--card);
+      border: 1px solid var(--red);
+      color: var(--text);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    ul.about-list {
+      margin-top: 8px;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    ul.about-list li {
+      margin-bottom: 6px;
+      line-height: 1.5;
+      font-size: 0.88rem;
+    }
+
+    a.simple-link {
+      color: var(--red-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    a.simple-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-bar">
+        <div>
+          <h1>EER UNL Diary 2.0</h1>
+          <p>
+            A structured diary for tracking PhD progress, milestone completion, and reflective notes in Engineering Education Research.
+          </p>
+        </div>
+        <button type="button" class="btn btn-reset-top" id="resetYearBtn">Reset current year</button>
+      </div>
+    </header>
+
+    <div class="progress-track-wrap" aria-label="Program progress">
+      <div class="progress-track-header">
+        <span class="progress-track-label">Overall progress</span>
+        <span class="progress-track-value" id="progressTrackValue">0% weighted progress</span>
+      </div>
+      <div class="progress-track-bar">
+        <div class="progress-track-fill" id="progressTrackFill"></div>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="about">About</button>
+      <button type="button" class="tab" data-tab="1">Year 1</button>
+      <button type="button" class="tab" data-tab="2">Year 2</button>
+      <button type="button" class="tab" data-tab="3">Year 3</button>
+      <button type="button" class="tab" data-tab="4">Year 4</button>
+      <button type="button" class="tab" data-tab="summary">Summary</button>
+    </div>
+
+    <div id="panels"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "eer_unl_diary_2";
+    const STATUS_PERCENT = {
+      not_started: 0,
+      started: 25,
+      under_review: 50,
+      completed: 100
+    };
+
+    const STATUS_LABELS = {
+      not_started: "Not started",
+      started: "Started",
+      under_review: "Under review",
+      completed: "Completed"
+    };
+
+    let activeTab = "about";
+
+    const programDefinition = {
+      years: [
+        {
+          id: "1",
+          label: "Year 1 · Launch and Core Development",
+          subtitle: "Build foundations, begin coursework, and start shaping your research direction.",
+          tasks: [
+            {
+              id: "y1_advisor_meeting",
+              title: "Meet with advisor or chair",
+              description: "Discuss expectations, research direction, timeline, and academic goals.",
+              type: "Setup"
+            },
+            {
+              id: "y1_core_courses",
+              title: "Begin core Engineering Education coursework",
+              description: "Start foundational EER and methods courses required for your program.",
+              type: "Coursework"
+            },
+            {
+              id: "y1_methods_plan",
+              title: "Define initial methods pathway",
+              description: "Clarify whether your early training will emphasize quantitative, qualitative, or mixed methods.",
+              type: "Methods"
+            },
+            {
+              id: "y1_networking",
+              title: "Engage in seminars and academic networking",
+              description: "Participate in workshops, talks, and events relevant to your field.",
+              type: "Professional"
+            },
+            {
+              id: "y1_progress_review",
+              title: "Complete first annual progress review",
+              description: "Prepare core documents, reflect on progress, and discuss growth areas.",
+              type: "Milestone"
+            }
+          ]
+        },
+        {
+          id: "2",
+          label: "Year 2 · Coursework and Qualifying Milestones",
+          subtitle: "Deepen coursework, refine research direction, and prepare for major academic checkpoints.",
+          tasks: [
+            {
+              id: "y2_course_completion",
+              title: "Advance or complete major coursework requirements",
+              description: "Make strong progress toward your required EER and methods coursework.",
+              type: "Coursework"
+            },
+            {
+              id: "y2_program_plan",
+              title: "Develop program plan and committee structure",
+              description: "Clarify your academic trajectory and formalize the structure that supports it.",
+              type: "Planning"
+            },
+            {
+              id: "y2_qual_prep",
+              title: "Prepare for qualifying-related expectations",
+              description: "Organize documentation, academic progress, and foundational knowledge for evaluation.",
+              type: "Qualifying"
+            },
+            {
+              id: "y2_research_focus",
+              title: "Refine research focus",
+              description: "Narrow your topic area and begin connecting theory, methods, and possible data sources.",
+              type: "Research"
+            },
+            {
+              id: "y2_progress_review",
+              title: "Complete second annual progress review",
+              description: "Assess development, document accomplishments, and identify next goals.",
+              type: "Milestone"
+            }
+          ]
+        },
+        {
+          id: "3",
+          label: "Year 3 · Research Design and Comprehensive Development",
+          subtitle: "Strengthen proposal development, align theory and methods, and move toward candidacy.",
+          tasks: [
+            {
+              id: "y3_research_pitch",
+              title: "Develop research pitch or dissertation direction",
+              description: "Create a focused statement of the problem, purpose, and possible contribution.",
+              type: "Research"
+            },
+            {
+              id: "y3_proposal_draft",
+              title: "Draft proposal chapters or core study framework",
+              description: "Develop strong early writing around problem, theory, methods, and significance.",
+              type: "Writing"
+            },
+            {
+              id: "y3_methods_alignment",
+              title: "Align methods, data, and analysis plans",
+              description: "Ensure your design, research questions, and analytical strategy are coherent.",
+              type: "Methods"
+            },
+            {
+              id: "y3_comprehensive_exam",
+              title: "Prepare for and complete comprehensive milestones",
+              description: "Advance toward candidacy through proposal and major program evaluations.",
+              type: "Comprehensive"
+            },
+            {
+              id: "y3_progress_review",
+              title: "Complete third annual progress review",
+              description: "Document research progress and readiness for dissertation-stage work.",
+              type: "Milestone"
+            }
+          ]
+        },
+        {
+          id: "4",
+          label: "Year 4 · Dissertation, Defense, and Completion",
+          subtitle: "Write, revise, defend, and complete the final phase of the PhD journey.",
+          tasks: [
+            {
+              id: "y4_dissertation_writing",
+              title: "Develop full dissertation draft",
+              description: "Complete integrated writing across chapters and core findings.",
+              type: "Writing"
+            },
+            {
+              id: "y4_feedback_revision",
+              title: "Incorporate advisor and committee feedback",
+              description: "Respond carefully to comments and strengthen final quality.",
+              type: "Revision"
+            },
+            {
+              id: "y4_defense_prep",
+              title: "Prepare dissertation defense",
+              description: "Organize presentation, timeline, and final materials for defense.",
+              type: "Defense"
+            },
+            {
+              id: "y4_final_defense",
+              title: "Complete final oral defense",
+              description: "Defend the dissertation and address committee recommendations.",
+              type: "Milestone"
+            },
+            {
+              id: "y4_submission",
+              title: "Submit final dissertation and graduation documents",
+              description: "Finalize revisions, complete submission requirements, and close the degree.",
+              type: "Completion"
+            }
+          ]
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { taskStatus: {}, notes: {} };
+        const parsed = JSON.parse(raw);
+        return {
+          taskStatus: parsed.taskStatus || {},
+          notes: parsed.notes || {}
+        };
+      } catch (e) {
+        return { taskStatus: {}, notes: {} };
+      }
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    function totalTasks() {
+      return programDefinition.years.reduce((acc, year) => acc + year.tasks.length, 0);
+    }
+
+    function getWeightedProgress() {
+      const state = loadState();
+      const total = totalTasks();
+      if (!total) return 0;
+
+      let sum = 0;
+      programDefinition.years.forEach(year => {
+        year.tasks.forEach(task => {
+          const status = state.taskStatus[task.id] || "not_started";
+          sum += STATUS_PERCENT[status] || 0;
+        });
+      });
+
+      return Math.round(sum / total);
+    }
+
+    function updateProgressBar() {
+      const pct = getWeightedProgress();
+      document.getElementById("progressTrackValue").textContent = pct + "% weighted progress";
+      document.getElementById("progressTrackFill").style.width = pct + "%";
+    }
+
+    function createAboutPanel() {
+      const panel = document.createElement("div");
+      panel.className = "panel active";
+      panel.id = "panel-about";
+
+      const title = document.createElement("div");
+      title.className = "panel-title";
+      title.textContent = "About this Project";
+
+      const card = document.createElement("div");
+      card.className = "req-card";
+      card.innerHTML = `
+        <div class="req-title">Euclides Maluf</div>
+        <div class="req-desc">
+          PhD Student in Engineering Education Research at the University of Nebraska–Lincoln.
+        </div>
+
+        <div class="req-desc" style="margin-top:10px;">
+          I developed this project to track academic progress, organize major milestones, and support reflective writing throughout the PhD journey.
+        </div>
+
+        <div class="req-desc" style="margin-top:10px;">
+          This diary combines structured progress tracking, reflective journaling, and academic planning in one place.
+        </div>
+
+        <div class="req-desc" style="margin-top:10px;">
+          Main focus areas of my work include:
+        </div>
+
+        <ul class="about-list">
+          <li>Engineering Education Research</li>
+          <li>Student motivation, self-efficacy, and development</li>
+          <li>Assessment and learning processes</li>
+          <li>Research-informed academic growth</li>
+          <li>Mixed methods and structured research design</li>
+        </ul>
+
+        <div class="req-desc" style="margin-top:12px;">
+          This tool is part of a broader effort to design practical and meaningful resources for graduate students and researchers in Engineering Education.
+        </div>
+      `;
+
+      panel.appendChild(title);
+      panel.appendChild(card);
+      return panel;
+    }
+
+    function createYearPanel(year, state) {
+      const panel = document.createElement("div");
+      panel.className = "panel";
+      panel.id = "panel-year-" + year.id;
+
+      const title = document.createElement("div");
+      title.className = "panel-title";
+      title.textContent = year.label + " — " + year.subtitle;
+      panel.appendChild(title);
+
+      const list = document.createElement("div");
+      list.className = "requirement-list";
+
+      year.tasks.forEach(task => {
+        const status = state.taskStatus[task.id] || "not_started";
+
+        const card = document.createElement("div");
+        card.className = "req-card status-" + status;
+        card.dataset.taskId = task.id;
+
+        const header = document.createElement("div");
+        header.className = "req-header";
+
+        const taskTitle = document.createElement("div");
+        taskTitle.className = "req-title";
+        taskTitle.textContent = task.title;
+
+        const type = document.createElement("span");
+        type.className = "req-type";
+        type.textContent = task.type;
+
+        header.appendChild(taskTitle);
+        header.appendChild(type);
+
+        const desc = document.createElement("div");
+        desc.className = "req-desc";
+        desc.textContent = task.description;
+
+        const actions = document.createElement("div");
+        actions.className = "req-actions";
+
+        const statusWrap = document.createElement("div");
+        statusWrap.className = "status-select-wrap";
+
+        const label = document.createElement("label");
+        label.textContent = "Status:";
+
+        const select = document.createElement("select");
+        select.className = "status-select";
+        select.dataset.taskId = task.id;
+
+        ["not_started", "started", "under_review", "completed"].forEach(key => {
+          const option = document.createElement("option");
+          option.value = key;
+          option.textContent = STATUS_LABELS[key] + " (" + STATUS_PERCENT[key] + "%)";
+          if (key === status) option.selected = true;
+          select.appendChild(option);
+        });
+
+        const pct = document.createElement("span");
+        pct.className = "status-pct";
+        pct.textContent = STATUS_PERCENT[status] + "%";
+
+        statusWrap.appendChild(label);
+        statusWrap.appendChild(select);
+        statusWrap.appendChild(pct);
+
+        const btnNote = document.createElement("button");
+        btnNote.type = "button";
+        btnNote.className = "btn btn-note";
+        btnNote.textContent = "Add diary note";
+        btnNote.dataset.taskId = task.id;
+
+        actions.appendChild(statusWrap);
+        actions.appendChild(btnNote);
+
+        const diaryBlock = document.createElement("div");
+        diaryBlock.className = "diary-block hidden";
+        diaryBlock.dataset.taskId = task.id;
+
+        const textarea = document.createElement("textarea");
+        textarea.className = "diary-text";
+        textarea.placeholder = "Write what you completed, dates, reflections, or next steps...";
+        textarea.dataset.taskId = task.id;
+        textarea.value = state.notes[task.id] ? state.notes[task.id].text || "" : "";
+
+        const btnSave = document.createElement("button");
+        btnSave.type = "button";
+        btnSave.className = "btn btn-save";
+        btnSave.textContent = "Save note";
+        btnSave.dataset.taskId = task.id;
+
+        const btnDelete = document.createElement("button");
+        btnDelete.type = "button";
+        btnDelete.className = "btn btn-delete-note";
+        btnDelete.textContent = "Delete note";
+        btnDelete.dataset.taskId = task.id;
+
+        const preview = document.createElement("div");
+        preview.className = "diary-preview";
+        preview.dataset.taskId = task.id;
+
+        if (state.notes[task.id] && state.notes[task.id].text) {
+          preview.textContent = state.notes[task.id].text;
+          const dateEl = document.createElement("div");
+          dateEl.className = "diary-date";
+          dateEl.textContent = "Saved at: " + (state.notes[task.id].date || "");
+          preview.appendChild(dateEl);
+        } else {
+          preview.textContent = "";
+        }
+
+        diaryBlock.appendChild(textarea);
+        diaryBlock.appendChild(btnSave);
+        diaryBlock.appendChild(btnDelete);
+        diaryBlock.appendChild(preview);
+
+        card.appendChild(header);
+        card.appendChild(desc);
+        card.appendChild(actions);
+        card.appendChild(diaryBlock);
+
+        list.appendChild(card);
+      });
+
+      panel.appendChild(list);
+      return panel;
+    }
+
+    function createSummaryPanel(state) {
+      const panel = document.createElement("div");
+      panel.className = "panel";
+      panel.id = "panel-summary";
+
+      const title = document.createElement("div");
+      title.className = "panel-title";
+      title.textContent = "Summary — All diary notes by year";
+      panel.appendChild(title);
+
+      let hasAny = false;
+
+      programDefinition.years.forEach(year => {
+        const notesInYear = [];
+
+        year.tasks.forEach(task => {
+          const note = state.notes[task.id];
+          if (note && note.text && note.text.trim()) {
+            notesInYear.push({ task, note });
+            hasAny = true;
+          }
+        });
+
+        if (notesInYear.length === 0) return;
+
+        const group = document.createElement("div");
+        group.className = "summary-year-group";
+
+        const heading = document.createElement("div");
+        heading.className = "summary-year-heading";
+        heading.textContent = year.label;
+
+        const list = document.createElement("div");
+        list.className = "summary-note-list";
+
+        notesInYear.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "summary-note-card";
+
+          const noteTitle = document.createElement("div");
+          noteTitle.className = "summary-note-title";
+          noteTitle.textContent = item.task.title;
+
+          const noteText = document.createElement("div");
+          noteText.className = "summary-note-text";
+          noteText.textContent = item.note.text;
+
+          const meta = document.createElement("div");
+          meta.className = "summary-note-meta";
+          meta.textContent = "Saved: " + (item.note.date || "—");
+
+          card.appendChild(noteTitle);
+          card.appendChild(noteText);
+          card.appendChild(meta);
+          list.appendChild(card);
+        });
+
+        group.appendChild(heading);
+        group.appendChild(list);
+        panel.appendChild(group);
+      });
+
+      if (!hasAny) {
+        const empty = document.createElement("div");
+        empty.className = "summary-empty";
+        empty.textContent = "No diary notes yet. Add notes to tasks in Year 1–4 to see them here.";
+        panel.appendChild(empty);
+      }
+
+      return panel;
+    }
+
+    function renderPanels() {
+      const panels = document.getElementById("panels");
+      const state = loadState();
+      panels.innerHTML = "";
+
+      panels.appendChild(createAboutPanel());
+
+      programDefinition.years.forEach(year => {
+        panels.appendChild(createYearPanel(year, state));
+      });
+
+      panels.appendChild(createSummaryPanel(state));
+      bindEvents();
+      updateProgressBar();
+      activateTab(activeTab);
+    }
+
+    function activateTab(tabName) {
+      activeTab = tabName;
+
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.remove("active");
+        if (tab.dataset.tab === tabName) {
+          tab.classList.add("active");
+        }
+      });
+
+      document.querySelectorAll(".panel").forEach(panel => {
+        panel.classList.remove("active");
+      });
+
+      if (tabName === "about") {
+        document.getElementById("panel-about").classList.add("active");
+      } else if (tabName === "summary") {
+        document.getElementById("panel-summary").classList.add("active");
+      } else {
+        const panel = document.getElementById("panel-year-" + tabName);
+        if (panel) panel.classList.add("active");
+      }
+    }
+
+    function resetCurrentYear() {
+      if (activeTab === "about" || activeTab === "summary") {
+        showToast("Open a year tab before resetting.");
+        return;
+      }
+
+      const confirmReset = confirm("Are you sure you want to reset all statuses and notes for this year?");
+      if (!confirmReset) return;
+
+      const state = loadState();
+      const yearObj = programDefinition.years.find(y => y.id === activeTab);
+      if (!yearObj) return;
+
+      yearObj.tasks.forEach(task => {
+        delete state.taskStatus[task.id];
+        delete state.notes[task.id];
+      });
+
+      saveState(state);
+      renderPanels();
+      activateTab(activeTab);
+      showToast("Current year has been reset.");
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.addEventListener("click", function() {
+          activateTab(tab.dataset.tab);
+        });
+      });
+
+      document.querySelectorAll(".status-select").forEach(select => {
+        select.addEventListener("change", function() {
+          const id = select.dataset.taskId;
+          const state = loadState();
+          state.taskStatus[id] = select.value;
+          saveState(state);
+
+          const card = select.closest(".req-card");
+          if (card) {
+            card.className = "req-card status-" + select.value;
+          }
+
+          const pct = select.parentNode.querySelector(".status-pct");
+          if (pct) pct.textContent = STATUS_PERCENT[select.value] + "%";
+
+          updateProgressBar();
+          showToast("Status updated.");
+        });
+      });
+
+      document.querySelectorAll(".btn-note").forEach(btn => {
+        btn.addEventListener("click", function() {
+          const id = btn.dataset.taskId;
+          const block = document.querySelector('.diary-block[data-task-id="' + id + '"]');
+          if (block) {
+            block.classList.toggle("hidden");
+            if (!block.classList.contains("hidden")) {
+              const textarea = block.querySelector("textarea");
+              if (textarea) textarea.focus();
+            }
+          }
+        });
+      });
+
+      document.querySelectorAll(".btn-save").forEach(btn => {
+        btn.addEventListener("click", function() {
+          const id = btn.dataset.taskId;
+          const block = document.querySelector('.diary-block[data-task-id="' + id + '"]');
+          if (!block) return;
+
+          const textarea = block.querySelector("textarea");
+          if (!textarea) return;
+
+          const state = loadState();
+          state.notes[id] = {
+            text: textarea.value.trim(),
+            date: new Date().toLocaleString("en-US")
+          };
+          saveState(state);
+
+          renderPanels();
+          activateTab(activeTab);
+          showToast("Note saved.");
+        });
+      });
+
+      document.querySelectorAll(".btn-delete-note").forEach(btn => {
+        btn.addEventListener("click", function() {
+          const id = btn.dataset.taskId;
+          const confirmDelete = confirm("Do you want to delete this note?");
+          if (!confirmDelete) return;
+
+          const state = loadState();
+          delete state.notes[id];
+          saveState(state);
+
+          renderPanels();
+          activateTab(activeTab);
+          showToast("Note deleted.");
+        });
+      });
+
+      const resetBtn = document.getElementById("resetYearBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", resetCurrentYear);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", renderPanels);
+  </script>
+</body>
+</html>
